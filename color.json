@@ -1,0 +1,23 @@
+{
+  "dialog_background_colour": [45, 45, 45],
+  "dialog_foreground_colour": [220, 220, 220],
+  "editor_background_colour": "#2D2D2D",
+  "default_style_color": {
+    "style_default_color": "#E0E0E0",
+    "style_chord_color": "#E0E0E0",
+    "style_comment_color": "#88CC88",
+    "style_specialcomment_color": "#CC88CC",
+    "style_bar_color": "#6688FF",
+    "style_field_color": "#FF9955",
+    "style_fieldvalue_color": "#FF9955",
+    "style_embeddedfield_color": "#FF9955",
+    "style_embeddedfieldvalue_color": "#FF9955",
+    "style_fieldindex_color": "#E0E0E0",
+    "style_string_color": "#88CCFF",
+    "style_lyrics_color": "#88FF88",
+    "style_grace_color": "#CC9955",
+    "style_ornament_color": "#66AAFF",
+    "style_ornamentplus_color": "#66AAFF",
+    "style_ornamentexcl_color": "#66AAFF"
+  }
+}

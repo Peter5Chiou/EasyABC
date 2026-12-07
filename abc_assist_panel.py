@@ -44,10 +44,8 @@ class AbcAssistControl(object):
 class AbcAssistPanel(wx.Panel):
     html_header = """\
 <!DOCTYPE html>
-<meta charset="utf-8" />
-<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <html>
-<body>
+<body bgcolor="#2D2D2D" text="#DCDCDC" link="#88CCFF" vlink="#AA99FF">
 """
     html_footer = "</body></html>"
 
@@ -90,7 +88,7 @@ class AbcAssistPanel(wx.Panel):
         if wx.Platform == "__WXMAC__":
             font_size = 14
         else:
-            font_size = 10
+            font_size = 14
 
         h1_size = font_size * 5 // 3
         h2_size = font_size * 3 // 2

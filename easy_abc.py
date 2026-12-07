@@ -172,33 +172,28 @@ class NWCConversionException(Exception): pass
 
 from abc_tune import *
 
-dialog_background_colour = wx.Colour(245, 244, 235)
+import json
+import os
+color_config_path = os.path.join(os.path.dirname(__file__), 'color.json')
+if os.path.exists(color_config_path):
+    with open(color_config_path, 'r', encoding='utf-8') as f:
+        color_scheme = json.load(f)
+else:
+    color_scheme = {}
+
+bg_col = color_scheme.get('dialog_background_colour', [245, 244, 235])
+dialog_background_colour = wx.Colour(bg_col[0], bg_col[1], bg_col[2])
+fg_col = color_scheme.get('dialog_foreground_colour', [30, 30, 30])
+dialog_foreground_colour = wx.Colour(fg_col[0], fg_col[1], fg_col[2])
+editor_background_colour = color_scheme.get('editor_background_colour', '#FFFFFF')
 default_note_highlight_color = '#FF7F3F'
 default_note_highlight_follow_color = '#CC00FF'
-#default_style_color = {
-#    'style_default_color':'#000000',
-#    'style_chord_color':'#000000',
-#    'style_comment_color':'#AAAAAA',
-#    'style_specialcomment_color':'#888888',
-#    'style_bar_color':'#000099',
-#    'style_field_color':'#8C7853',
-#    'style_fieldvalue_color':'#8C7853',
-#    'style_embeddedfield_color':'#8C7853',
-#    'style_embeddedfieldvalue_color':'#8C7853',
-#    'style_fieldindex_color':'#000000',
-#    'style_string_color':'#7F7F7F',
-#    'style_lyrics_color':'#7F7F7F',
-#    'style_grace_color':'#5a3700',
-#    'style_ornament_color':'#777799',
-#    'style_ornamentplus_color':'#888888',
-#    'style_ornamentexcl_color':'#888888'
-#}
-default_style_color = {
+
+default_style_color = color_scheme.get('default_style_color', {
     'style_default_color':'#131415',
     'style_chord_color':'#131415',
     'style_comment_color':'#656E77',
     'style_specialcomment_color':'#803378',
-#    'style_bar_color':'#535A60',
     'style_bar_color':'#0000CC',
     'style_field_color':'#B75501',
     'style_fieldvalue_color':'#B75501',
@@ -211,7 +206,7 @@ default_style_color = {
     'style_ornament_color':'#015692',
     'style_ornamentplus_color':'#015692',
     'style_ornamentexcl_color':'#015692'
-}
+})
 
 control_margin = 6
 default_midi_volume = 96
@@ -2065,6 +2060,9 @@ class MyNoteBook(wx.Frame):
         # Add a panel so it looks the correct on all platforms
         p = wx.Panel(self)
         nb = wx.Notebook(p)
+        p.SetForegroundColour(dialog_foreground_colour)
+        nb.SetForegroundColour(dialog_foreground_colour)
+        self.SetForegroundColour(dialog_foreground_colour)
         # 1.3.6.4 [SS] 2015-05-26 added statusbar
         abcsettings = AbcFileSettingsFrame(nb, settings, statusbar, parent.mc)
         abcm2pspage = MyAbcm2psPage(nb, settings, abcsettings)
@@ -2104,6 +2102,7 @@ class AbcFileSettingsFrame(wx.Panel):
         self.statusbar = statusbar
         self.mc = mc
         self.SetBackgroundColour(dialog_background_colour)
+        self.SetForegroundColour(dialog_foreground_colour)
         border = control_margin
 
         PathEntry = namedtuple('PathEntry', 'name display_name tooltip add_default wildcard on_change')
@@ -2322,6 +2321,7 @@ class MyChordPlayPage (wx.Panel):
     def __init__(self, parent, settings):
         wx.Panel.__init__(self, parent)
         self.SetBackgroundColour(dialog_background_colour) # 1.3.6.3 [JWDJ] 2014-04-28 same background for all tabs
+        self.SetForegroundColour(dialog_foreground_colour)
         gridsizer = wx.FlexGridSizer(20, 4, 2, 2)
         # midi_box to set default instrument for playback
         midi_box = wx.GridBagSizer()
@@ -2580,6 +2580,7 @@ class MyVoicePage(wx.Panel):
         wx.Panel.__init__(self, parent)
         self.settings = settings
         self.SetBackgroundColour(dialog_background_colour)
+        self.SetForegroundColour(dialog_foreground_colour)
         border = control_margin
         channel = 1
         self.controls_initialized = False
@@ -2852,6 +2853,7 @@ class MyAbcm2psPage(wx.Panel):
         self.settings = settings
         self.abcsettingspage = abcsettingspage
         self.SetBackgroundColour(dialog_background_colour)
+        self.SetForegroundColour(dialog_foreground_colour)
         border = control_margin
         headingtxt = _('The options in this page controls how the music score is displayed.\n\n')
         heading = wx.StaticText(self, wx.ID_ANY, headingtxt)
@@ -3181,6 +3183,7 @@ class ColorSettingsFrame(wx.Panel):
         wx.Panel.__init__(self, parent)
         self.settings = settings
         self.SetBackgroundColour(dialog_background_colour)
+        self.SetForegroundColour(dialog_foreground_colour)
         border = control_margin
 
         grid_sizer = wx.GridBagSizer()
@@ -3307,6 +3310,7 @@ class MusicXmlPage(wx.Panel):
         wx.Panel.__init__(self,parent)
         self.settings = settings
         self.SetBackgroundColour(dialog_background_colour)
+        self.SetForegroundColour(dialog_foreground_colour)
         border = control_margin
 
         #headingtxt = _("The settings on this page control behaviour of the functions abc2xml and xml2abc.\nYou find these functions under Files/export and import. Hovering the mouse over\none of the checkboxes will provide more explanation. Further documentation can be found\nin the Readme.txt files which come with the abc2xml.py-??.zip and xml2abc.py-??.zip\ndistributions available from the Wim Vree's web site.\n\n")
@@ -4077,7 +4081,7 @@ class MainFrame(wx.Frame):
         # 1.3.6 [SS] 2014-12-07
         self.statusbar = self.CreateStatusBar()
         self.SetMinSize((100, 100))
-        if settings.get('live_resize', False):
+        if settings.get('live_resize', True):
             self.manager = aui.AuiManager(self, agwFlags=aui.AUI_MGR_DEFAULT | aui.AUI_MGR_LIVE_RESIZE)
         else:
             self.manager = aui.AuiManager(self)
@@ -4142,6 +4146,8 @@ class MainFrame(wx.Frame):
 
         # 1.3.7.3 [JWDJ] Removed wx.LC_SINGLE_SEL to enable multiselect tunes
         self.tune_list = FlexibleListCtrl(self, wx.ID_ANY, style=wx.LC_REPORT) #wx.LC_NO_HEADER)
+        self.tune_list.SetBackgroundColour(dialog_background_colour)
+        self.tune_list.SetForegroundColour(dialog_foreground_colour)
 
         self.tune_list.InsertColumn(0, _('No.'), wx.LIST_FORMAT_RIGHT)
         self.tune_list.InsertColumn(1, _('Title'))
@@ -4149,6 +4155,7 @@ class MainFrame(wx.Frame):
         self.tune_list.SetAutoLayout(True)
         self.editor = stc.StyledTextCtrl(self, -1)
         self.editor.SetCodePage(stc.STC_CP_UTF8)
+        self.editor.SetCaretForeground(wx.Colour(211, 211, 211))  # light gray cursor for dark editor background
 
         self.new_tune()
 
@@ -4173,6 +4180,8 @@ class MainFrame(wx.Frame):
         # 1.3.6.3 [JWdJ] 2015-04-21 ABC Assist added
         from abc_assist_panel import AbcAssistPanel  # 1.3.7.1 [JWDJ] 2016-1 because of translation this import has to be done as late as possible
         self.abc_assist_panel = AbcAssistPanel(self, self.editor, cwd, self.settings)
+        self.abc_assist_panel.SetBackgroundColour(dialog_background_colour)
+        self.abc_assist_panel.SetForegroundColour(dialog_foreground_colour)
         self.assist_pane = aui.AuiPaneInfo().Name("abcassist").CaptionVisible(True).Caption(_("ABC assist")).\
             CloseButton(True).MinimizeButton(False).MaximizeButton(False).\
             Left().Layer(1).Position(1).BestSize(300, 600) # .PaneBorder(False) # Fixed()
@@ -4936,6 +4945,8 @@ class MainFrame(wx.Frame):
         self.toolbar = aui.AuiToolBar(self, wx.ID_ANY, wx.DefaultPosition, wx.DefaultSize, style=aui.AUI_TB_NO_AUTORESIZE)#, agwStyle=aui.AUI_TB_DEFAULT_STYLE | aui.AUI_TB_OVERFLOW)
         try:
             self.toolbar.SetAGWWindowStyleFlag(aui.AUI_TB_PLAIN_BACKGROUND)
+            self.toolbar.SetBackgroundColour(dialog_background_colour)
+            self.toolbar.SetForegroundColour(dialog_foreground_colour)
         except:
             pass
         self.id_play = 3000
@@ -5040,6 +5051,8 @@ class MainFrame(wx.Frame):
 
     def add_slider_to_toolbar(self, label_text, show_value, *args, **kwargs):
         panel = wx.Panel(self.toolbar, -1)
+        panel.SetBackgroundColour(dialog_background_colour)
+        panel.SetForegroundColour(dialog_foreground_colour)
         controls = [wx.Slider(panel, wx.ID_ANY, *args, **kwargs)]
         if show_value:
             controls.append(wx.StaticText(panel, wx.ID_ANY, str(kwargs['value'])))
@@ -5052,6 +5065,8 @@ class MainFrame(wx.Frame):
 
     def add_combobox_to_toolbar(self, label_text, *args, **kwargs):
         panel = wx.Panel(self.toolbar, -1)
+        panel.SetBackgroundColour(dialog_background_colour)
+        panel.SetForegroundColour(dialog_foreground_colour)
         control = wx.ComboBox(panel, wx.ID_ANY, *args, **kwargs)
         self.add_label_and_controls_to_panel(panel, label_text, [control])
         self.toolbar.AddControl(panel)
@@ -5061,7 +5076,10 @@ class MainFrame(wx.Frame):
     def add_label_and_controls_to_panel(panel, label_text, controls):
         box = wx.BoxSizer(wx.HORIZONTAL)
         if label_text:
-            box.Add(wx.StaticText(panel, wx.ID_ANY, u'{0}: '.format(label_text)), flag=wx.ALIGN_CENTER_VERTICAL)
+            lbl = wx.StaticText(panel, wx.ID_ANY, u'{0}: '.format(label_text))
+            lbl.SetForegroundColour(dialog_foreground_colour)
+            lbl.SetBackgroundColour(dialog_background_colour)
+            box.Add(lbl, flag=wx.ALIGN_CENTER_VERTICAL)
         for control in controls:
             box.Add(control, flag=wx.ALIGN_CENTER_VERTICAL)
         box.AddSpacer(20)
@@ -5070,6 +5088,8 @@ class MainFrame(wx.Frame):
 
     def add_checkbox_to_toolbar(self, *args, **kwargs):
         control = wx.CheckBox(self.toolbar, wx.ID_ANY, *args, **kwargs)
+        control.SetForegroundColour(dialog_foreground_colour)
+        control.SetBackgroundColour(dialog_background_colour)
         self.toolbar.AddControl(control)
         return control
 
@@ -8559,29 +8579,33 @@ class MainFrame(wx.Frame):
 
         editor.SetProperty("fold", "0")
         set_style = editor.StyleSetSpec
-        set_style(self.styler.STYLE_DEFAULT, "fore:%s,face:%s,size:%d" % (self.settings.get('style_default_color',default_style_color['style_default_color']), font, size))
-        set_style(self.styler.STYLE_CHORD, "fore:%s,face:%s,size:%d" % (self.settings.get('style_chord_color',default_style_color['style_chord_color']), font, size))
+        # First, set global default background on style 32 (STC_STYLE_DEFAULT) so the empty area is also dark
+        editor.StyleSetBackground(wx.stc.STC_STYLE_DEFAULT, wx.Colour(*[int(editor_background_colour.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)]))
+        editor.StyleSetForeground(wx.stc.STC_STYLE_DEFAULT, dialog_foreground_colour)
+        editor.StyleClearAll()  # propagate STC_STYLE_DEFAULT to all styles
+        set_style = editor.StyleSetSpec
+        set_style(self.styler.STYLE_CHORD, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_chord_color',default_style_color['style_chord_color']), editor_background_colour, font, size))
         # Comments
-        set_style(self.styler.STYLE_COMMENT_NORMAL, "fore:%s,face:%s,italic,size:%d" % (self.settings.get('style_comment_color',default_style_color['style_comment_color']), font, size))
-        set_style(self.styler.STYLE_COMMENT_SPECIAL, "fore:%s,face:%s,italic,size:%d" % (self.settings.get('style_specialcomment_color',default_style_color['style_specialcomment_color']), font, size))
+        set_style(self.styler.STYLE_COMMENT_NORMAL, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_comment_color',default_style_color['style_comment_color']), editor_background_colour, font, size))
+        set_style(self.styler.STYLE_COMMENT_SPECIAL, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_specialcomment_color',default_style_color['style_specialcomment_color']), editor_background_colour, font, size))
         # Bar
-        set_style(self.styler.STYLE_BAR, "fore:%s,face:%s,bold,size:%d" % (self.settings.get('style_bar_color',default_style_color['style_bar_color']), font, size))
+        set_style(self.styler.STYLE_BAR, "fore:%s,back:%s,face:%s,bold,size:%d" % (self.settings.get('style_bar_color',default_style_color['style_bar_color']), editor_background_colour, font, size))
         # Field
-        set_style(self.styler.STYLE_FIELD,                "fore:%s,face:%s,bold,size:%d" % (self.settings.get('style_field_color',default_style_color['style_field_color']), font, size))
-        set_style(self.styler.STYLE_FIELD_VALUE,          "fore:%s,face:%s,italic,size:%d" % (self.settings.get('style_fieldvalue_color',default_style_color['style_fieldvalue_color']), font, size))
-        set_style(self.styler.STYLE_EMBEDDED_FIELD,       "fore:%s,face:%s,bold,size:%d" % (self.settings.get('style_embeddedfield_color',default_style_color['style_embeddedfield_color']), font, size))
-        set_style(self.styler.STYLE_EMBEDDED_FIELD_VALUE, "fore:%s,face:%s,italic,size:%d" % (self.settings.get('style_embeddedfieldvalue_color',default_style_color['style_embeddedfieldvalue_color']), font, size))
-        set_style(self.styler.STYLE_FIELD_INDEX,          "fore:%s,face:%s,bold,underline,size:%d" % (self.settings.get('style_fieldindex_color',default_style_color['style_fieldindex_color']), font, size))
+        set_style(self.styler.STYLE_FIELD,                "fore:%s,back:%s,face:%s,bold,size:%d" % (self.settings.get('style_field_color',default_style_color['style_field_color']), editor_background_colour, font, size))
+        set_style(self.styler.STYLE_FIELD_VALUE,          "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_fieldvalue_color',default_style_color['style_fieldvalue_color']), editor_background_colour, font, size))
+        set_style(self.styler.STYLE_EMBEDDED_FIELD,       "fore:%s,back:%s,face:%s,bold,size:%d" % (self.settings.get('style_embeddedfield_color',default_style_color['style_embeddedfield_color']), editor_background_colour, font, size))
+        set_style(self.styler.STYLE_EMBEDDED_FIELD_VALUE, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_embeddedfieldvalue_color',default_style_color['style_embeddedfieldvalue_color']), editor_background_colour, font, size))
+        set_style(self.styler.STYLE_FIELD_INDEX,          "fore:%s,back:%s,face:%s,bold,underline,size:%d" % (self.settings.get('style_fieldindex_color',default_style_color['style_fieldindex_color']), editor_background_colour, font, size))
         # Single quoted string
-        set_style(self.styler.STYLE_STRING, "fore:%s,face:%s,italic,size:%d" % (self.settings.get('style_string_color',default_style_color['style_string_color']), font, size))
+        set_style(self.styler.STYLE_STRING, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_string_color',default_style_color['style_string_color']), editor_background_colour, font, size))
         # Lyrics
-        set_style(self.styler.STYLE_LYRICS, "fore:%s,face:%s,italic,size:%d" % (self.settings.get('style_lyrics_color',default_style_color['style_lyrics_color']), font, size))
+        set_style(self.styler.STYLE_LYRICS, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_lyrics_color',default_style_color['style_lyrics_color']), editor_background_colour, font, size))
 
-        set_style(self.styler.STYLE_GRACE, "fore:%s,face:%s,italic,size:%d" % (self.settings.get('style_grace_color',default_style_color['style_grace_color']), font, size))
+        set_style(self.styler.STYLE_GRACE, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_grace_color',default_style_color['style_grace_color']), editor_background_colour, font, size))
 
-        set_style(self.styler.STYLE_ORNAMENT, "fore:%s,face:%s,bold,size:%d" % (self.settings.get('style_ornament_color',default_style_color['style_ornament_color']), font, size))
-        set_style(self.styler.STYLE_ORNAMENT_PLUS, "fore:%s,face:%s,size:%d" % (self.settings.get('style_ornamentplus_color',default_style_color['style_ornamentplus_color']), font, size))
-        set_style(self.styler.STYLE_ORNAMENT_EXCL, "fore:%s,face:%s,size:%d" % (self.settings.get('style_ornamentexcl_color',default_style_color['style_ornamentexcl_color']), font, size))
+        set_style(self.styler.STYLE_ORNAMENT, "fore:%s,back:%s,face:%s,bold,size:%d" % (self.settings.get('style_ornament_color',default_style_color['style_ornament_color']), editor_background_colour, font, size))
+        set_style(self.styler.STYLE_ORNAMENT_PLUS, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_ornamentplus_color',default_style_color['style_ornamentplus_color']), editor_background_colour, font, size))
+        set_style(self.styler.STYLE_ORNAMENT_EXCL, "fore:%s,back:%s,face:%s,size:%d" % (self.settings.get('style_ornamentexcl_color',default_style_color['style_ornamentexcl_color']), editor_background_colour, font, size))
 
         editor.SetModEventMask(wx.stc.STC_MODEVENTMASKALL & ~(wx.stc.STC_MOD_CHANGESTYLE | wx.stc.STC_PERFORMED_USER)) # [1.3.7.4] JWDJ: don't fire OnModified on style changes
         editor.Colourise(0, editor.GetLength())
